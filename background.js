@@ -1,4 +1,4 @@
-const RAW_SCRIPT = "https://raw.githubusercontent.com/Varnakov/edo-request-lab/main/edo-replay.user.js";
+const RAW_SCRIPT = "https://raw.githubusercontent.com/Varnakov/request-lab/main/edo-replay.user.js";
 
 function parseVersion(text) {
   const match = String(text || "").match(/@version\s+([0-9.]+)/);

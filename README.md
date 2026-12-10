@@ -13,7 +13,7 @@
 
 ## Установка
 
-1. [Скачайте архив](https://github.com/Varnakov/edo-request-lab/archive/refs/heads/main.zip) актуальной версии и распакуйте его.
+1. [Скачайте архив](https://github.com/Varnakov/request-lab/archive/refs/heads/main.zip) актуальной версии и распакуйте его.
 2. Сохраните распакованные файлы в отдельной папке. Эту папку нужно оставить: браузер читает расширение из неё.
 3. Откройте `browser://extensions` в Яндекс Браузере или `chrome://extensions` в Chrome.
 4. Включите режим разработчика.
