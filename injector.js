@@ -28,9 +28,5 @@ function compareVersions(left, right) {
       return;
     }
     try { localStorage.removeItem("edo-lab-skip-packaged"); } catch (error) {}
-    fetch(chrome.runtime.getURL("edo-replay.user.js"))
-      .then(function (response) { return response.text(); })
-      .then(function (code) { deliver(code, false); })
-      .catch(function (error) { console.warn("[edo-lab] bundle", error); });
   });
 })();

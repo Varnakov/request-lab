@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Лаборатория запросов",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Перехват GraphQL и API на указанных сайтах и повтор с изменёнными параметрами в текущей сессии.",
   "minimum_chrome_version": "111",
   "permissions": ["storage", "scripting", "alarms"],
