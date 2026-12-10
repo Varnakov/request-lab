@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Лаборатория запросов
 // @namespace    roseltorg.tech
-// @version      1.5.0
+// @version      1.5.1
 // @description  Перехват GraphQL и API и повтор с изменёнными параметрами в текущей сессии
 // @match        https://*.roseltorg.tech/*
 // @updateURL    https://raw.githubusercontent.com/Varnakov/request-lab/main/edo-replay.user.js
@@ -21,7 +21,7 @@
   } catch (e) {}
 
   if (window.__EDO_REQUEST_LAB__) return;
-  window.__EDO_REQUEST_LAB__ = "1.5.0";
+  window.__EDO_REQUEST_LAB__ = "1.5.1";
 
   var STORE_KEY = "edo-request-lab-v1";
   var HOST_STORE = "edo-request-lab-hosts";
@@ -844,8 +844,9 @@ function applyCapturedBody(item, text, silent) {
       ".panel {",
       "  position: fixed; left: 16px; bottom: 60px; z-index: 2147483647; pointer-events: auto;",
       "  width: min(500px, calc(100vw - 32px)); height: min(740px, calc(100vh - 84px));",
+      "  min-width: 360px; min-height: 320px; max-width: calc(100vw - 24px); max-height: calc(100vh - 76px);",
       "  display: flex; flex-direction: column; background: #221e19; border: 1px solid #4a4034;",
-      "  border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,.38); overflow: hidden;",
+      "  border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,.38); overflow: hidden; resize: both;",
       "}",
       ".head, .tools, .editor, .list { padding-left: 12px; padding-right: 12px; }",
       ".head { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; align-items: flex-start; }",
@@ -878,7 +879,7 @@ function applyCapturedBody(item, text, silent) {
       "  flex: 1; min-width: 0; background: #1a1713; color: #f4efe6; border: 1px solid #4a4034;",
       "  border-radius: 8px; padding: 5px 8px; font: 12px Consolas, monospace;",
       "}",
-      ".list { max-height: 96px; overflow: auto; display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; }",
+      ".list { height: 96px; min-height: 64px; overflow: auto; resize: vertical; flex: none; display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; }",
       ".row {",
       "  text-align: left; width: 100%; border: 1px solid transparent; background: #2c271f;",
       "  color: inherit; border-radius: 8px; padding: 6px 8px; cursor: pointer; font: inherit;",
@@ -892,7 +893,9 @@ function applyCapturedBody(item, text, silent) {
       ".st.wait { color: #b3a48f; }",
       ".subline { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
       ".editor { flex: 1; min-height: 0; overflow: auto; padding-bottom: 12px; display: flex; flex-direction: column; }",
-      "#form { display: flex; flex-direction: column; gap: 6px; }",
+      "#form { display: flex; flex-direction: column; gap: 6px; min-width: 0; }",
+      "#queryWrap { display: flex; flex-direction: column; width: 100%; min-width: 0; }",
+      "#form textarea { width: 100%; max-width: 100%; }",
       ".line { display: flex; gap: 6px; }",
       "#method { width: 76px; text-transform: uppercase; }",
       "#url { flex: 1; min-width: 0; }",
