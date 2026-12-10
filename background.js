@@ -47,6 +47,7 @@ function inject(tabId, code) {
     args: [code],
     func: function (source) {
       if (window.__EDO_REQUEST_LAB__) return;
+      window.__EDO_LAB_FORCE__ = true;
       (0, eval)(source);
     }
   };

@@ -15,6 +15,11 @@
 (function () {
   "use strict";
 
+  var forceRemote = window.__EDO_LAB_FORCE__;
+  try {
+    if (!forceRemote && localStorage.getItem("edo-lab-skip-packaged") === "1") return;
+  } catch (e) {}
+
   if (window.__EDO_REQUEST_LAB__) return;
   window.__EDO_REQUEST_LAB__ = "1.4.0";
 

@@ -21,6 +21,13 @@
       "js": ["injector.js"],
       "run_at": "document_start",
       "all_frames": false
+    },
+    {
+      "matches": ["https://*.roseltorg.tech/*"],
+      "js": ["edo-replay.user.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
     }
   ]
 }
