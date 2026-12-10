@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Лаборатория запросов
 // @namespace    roseltorg.tech
-// @version      1.4.2
+// @version      1.4.4
 // @description  Перехват GraphQL и API и повтор с изменёнными параметрами в текущей сессии
 // @match        https://*.roseltorg.tech/*
 // @updateURL    https://raw.githubusercontent.com/Varnakov/request-lab/main/edo-replay.user.js
@@ -21,7 +21,7 @@
   } catch (e) {}
 
   if (window.__EDO_REQUEST_LAB__) return;
-  window.__EDO_REQUEST_LAB__ = "1.4.2";
+  window.__EDO_REQUEST_LAB__ = "1.4.4";
 
   var STORE_KEY = "edo-request-lab-v1";
   var HOST_STORE = "edo-request-lab-hosts";
@@ -553,7 +553,9 @@ function applyCapturedBody(item, text, silent) {
   function hostInList(hostname, hosts) {
     var host = String(hostname || "").toLowerCase();
     for (var i = 0; i < hosts.length; i += 1) {
-      if (hosts[i] === host) return true;
+      var entry = String(hosts[i] || "").toLowerCase();
+      if (!entry) continue;
+      if (host === entry || host.slice(-(entry.length + 1)) === "." + entry) return true;
     }
     return false;
   }
@@ -1565,7 +1567,7 @@ function switchView(next) {
       "</div>",
       "<p id='modeState'>Включены новые запросы. Страница получает свой, из панели уходит отдельный.</p>",
       "<div class='lbl'>Сайты, на которых работает панель</div>",
-      "<div class='note'>Один адрес на строку. Можно вставить ссылку целиком. Новый сайт включится после обновления его страницы.</div>",
+      "<div class='note'>Один адрес на строку. Домен включает его поддомены: roseltorg.tech откроет панель и на hub.roseltorg.tech. Новый сайт включится после обновления его страницы.</div>",
       "<textarea id='hosts' spellcheck='false' aria-label='Список сайтов' placeholder='edo-admin.roseltorg.tech'></textarea>",
       "<div class='actions'>",
       "<button type='button' class='primary' id='saveHosts'>Сохранить</button>",
