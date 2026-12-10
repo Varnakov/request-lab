@@ -8,7 +8,7 @@
 
 Один раз:
 
-1. Скачайте архив репозитория и распакуйте его, либо клонируйте: `git clone https://github.com/Varnakov/edo-request-lab.git`
+1. [Скачайте архив](https://github.com/Varnakov/edo-request-lab/archive/refs/heads/main.zip) актуальной версии и распакуйте его.
 2. Откройте `browser://extensions` (в Chrome: `chrome://extensions`).
 3. Включите режим разработчика.
 4. Нажмите "Загрузить распакованное расширение" и укажите эту папку.
