@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Лаборатория запросов
 // @namespace    roseltorg.tech
-// @version      1.6.0
+// @version      1.6.1
 // @description  Перехват GraphQL и API и повтор с изменёнными параметрами в текущей сессии
 // @match        https://*.roseltorg.tech/*
 // @updateURL    https://raw.githubusercontent.com/Varnakov/request-lab/main/edo-replay.user.js
@@ -21,7 +21,7 @@
   } catch (e) {}
 
   if (window.__EDO_REQUEST_LAB__) return;
-  window.__EDO_REQUEST_LAB__ = "1.6.0";
+  window.__EDO_REQUEST_LAB__ = "1.6.1";
 
   var STORE_KEY = "edo-request-lab-v1";
   var HOST_STORE = "edo-request-lab-hosts";
@@ -867,13 +867,14 @@ function applyCapturedBody(item, text, silent) {
       "}",
       ".head { padding-left: 12px; padding-right: 12px; }",
       ".side .tools { padding: 8px; }",
+      ".side .tools input[type='search'] { flex: 1 1 100%; }",
       ".head { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; align-items: flex-start; }",
       ".head-actions { display: flex; align-items: center; gap: 6px; flex: none; }",
       "#settings { width: 32px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }",
       "#settings svg { display: block; }",
       "#settings.on { color: #e0a15a; border-color: #e0a15a; }",
       "#work { flex: 1; min-height: 0; display: flex; flex-direction: row; }",
-      ".side { width: 240px; min-width: 160px; max-width: 48%; display: flex; flex-direction: column; min-height: 0; }",
+      ".side { width: 320px; min-width: 220px; max-width: 50%; flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; }",
       ".splitter { width: 6px; flex: none; cursor: col-resize; background: #2c271f; }",
       ".splitter:hover { background: #e0a15a; }",
       ".settings { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }",
@@ -902,12 +903,13 @@ function applyCapturedBody(item, text, silent) {
       "}",
       ".list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 4px; padding: 0 8px 8px; }",
       ".row {",
-      "  text-align: left; width: 100%; min-width: 0; overflow: hidden; border: 1px solid transparent; background: #2c271f;",
+      "  flex: 0 0 auto; min-height: 44px; text-align: left; width: 100%; min-width: 0; overflow: hidden;",
+      "  border: 1px solid transparent; background: #2c271f;",
       "  color: inherit; border-radius: 8px; padding: 6px 8px; cursor: pointer; font: inherit;",
       "}",
       ".row.on { border-color: #e0a15a; background: #3a3126; }",
       ".rowtop { display: flex; justify-content: space-between; gap: 8px; }",
-      ".name { font-size: 13px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
+      ".name { display: block; font-size: 13px; font-weight: 650; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
       ".st { font: 12px Consolas, monospace; }",
       ".st.ok { color: #8fceab; }",
       ".st.err { color: #e5897c; }",
@@ -1709,7 +1711,7 @@ function switchView(next) {
       function move(moveEvent) {
         var next = startW + moveEvent.clientX - startX;
         var limit = ui.panel.getBoundingClientRect().width - 280;
-        if (next < 160) next = 160;
+        if (next < 220) next = 220;
         if (next > limit) next = limit;
         ui.side.style.width = next + "px";
       }
