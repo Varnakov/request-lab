@@ -8,6 +8,22 @@
   var save = document.getElementById("save");
   var msg = document.getElementById("msg");
   var runMode = "new";
+  var sectionIds = { query: "secQuery", headers: "secHeaders", body: "secBody", response: "secResponse" };
+
+  function readSections() {
+    var sections = { query: true, headers: true, body: true, response: true };
+    Object.keys(sectionIds).forEach(function (key) {
+      sections[key] = document.getElementById(sectionIds[key]).checked;
+    });
+    return sections;
+  }
+
+  function writeSections(sections) {
+    var value = sections && typeof sections === "object" ? sections : {};
+    Object.keys(sectionIds).forEach(function (key) {
+      document.getElementById(sectionIds[key]).checked = value[key] !== false;
+    });
+  }
 
   function normalizeHost(line) {
     var text = String(line || "").trim().toLowerCase();
@@ -51,10 +67,17 @@
     chrome.storage.local.set({ runMode: runMode });
   }
 
-  chrome.storage.local.get(["hosts", "runMode"], function (data) {
+  chrome.storage.local.get(["hosts", "runMode", "sections"], function (data) {
     runMode = data.runMode === "replace" ? "replace" : "new";
     hostsBox.value = Array.isArray(data.hosts) ? data.hosts.join("\n") : "";
+    writeSections(data.sections);
     paintMode();
+  });
+
+  Object.keys(sectionIds).forEach(function (key) {
+    document.getElementById(sectionIds[key]).addEventListener("change", function () {
+      chrome.storage.local.set({ sections: readSections() });
+    });
   });
 
   modeNew.addEventListener("click", function () { setMode("new"); });

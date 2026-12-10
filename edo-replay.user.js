@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Лаборатория запросов
 // @namespace    roseltorg.tech
-// @version      1.5.1
+// @version      1.6.0
 // @description  Перехват GraphQL и API и повтор с изменёнными параметрами в текущей сессии
 // @match        https://*.roseltorg.tech/*
 // @updateURL    https://raw.githubusercontent.com/Varnakov/request-lab/main/edo-replay.user.js
@@ -21,7 +21,7 @@
   } catch (e) {}
 
   if (window.__EDO_REQUEST_LAB__) return;
-  window.__EDO_REQUEST_LAB__ = "1.5.1";
+  window.__EDO_REQUEST_LAB__ = "1.6.0";
 
   var STORE_KEY = "edo-request-lab-v1";
   var HOST_STORE = "edo-request-lab-hosts";
@@ -69,6 +69,7 @@
     acceptHostPush: true,
     open: false,
     runMode: "new",
+    sections: { query: true, headers: true, body: true, response: true },
     respTab: "replay",
     sending: false,
     ui: null
@@ -515,17 +516,31 @@ function applyCapturedBody(item, text, silent) {
     return null;
   }
 
+  function defaultSections() {
+    return { query: true, headers: true, body: true, response: true };
+  }
+
+  function normalizeSections(value) {
+    var sections = defaultSections();
+    if (!value || typeof value !== "object") return sections;
+    ["query", "headers", "body", "response"].forEach(function (key) {
+      if (value[key] === false) sections[key] = false;
+    });
+    return sections;
+  }
+
   function readPrefs() {
     try {
       var raw = localStorage.getItem(PREF_STORE);
-      if (!raw) return { capture: true, runMode: "new" };
+      if (!raw) return { capture: true, runMode: "new", sections: defaultSections() };
       var data = JSON.parse(raw);
       return {
         capture: data.capture !== false,
-        runMode: data.runMode === "replace" ? "replace" : "new"
+        runMode: data.runMode === "replace" ? "replace" : "new",
+        sections: normalizeSections(data.sections)
       };
     } catch (e2) {
-      return { capture: true, runMode: "new" };
+      return { capture: true, runMode: "new", sections: defaultSections() };
     }
   }
 
@@ -533,7 +548,8 @@ function applyCapturedBody(item, text, silent) {
     try {
       localStorage.setItem(PREF_STORE, JSON.stringify({
         capture: state.capture !== false,
-        runMode: state.runMode === "replace" ? "replace" : "new"
+        runMode: state.runMode === "replace" ? "replace" : "new",
+        sections: state.sections || defaultSections()
       }));
     } catch (e) {}
   }
@@ -545,7 +561,8 @@ function applyCapturedBody(item, text, silent) {
         source: "edo-lab-page",
         type: "save-prefs",
         capture: state.capture !== false,
-        runMode: state.runMode === "replace" ? "replace" : "new"
+        runMode: state.runMode === "replace" ? "replace" : "new",
+        sections: state.sections || defaultSections()
       }, location.origin);
     } catch (e2) {}
   }
@@ -843,18 +860,22 @@ function applyCapturedBody(item, text, silent) {
       ".launcher b { font-weight: 650; color: #e0a15a; margin-left: 6px; }",
       ".panel {",
       "  position: fixed; left: 16px; bottom: 60px; z-index: 2147483647; pointer-events: auto;",
-      "  width: min(500px, calc(100vw - 32px)); height: min(740px, calc(100vh - 84px));",
-      "  min-width: 360px; min-height: 320px; max-width: calc(100vw - 24px); max-height: calc(100vh - 76px);",
+      "  width: min(860px, calc(100vw - 32px)); height: min(740px, calc(100vh - 84px));",
+      "  min-width: 560px; min-height: 320px; max-width: calc(100vw - 24px); max-height: calc(100vh - 76px);",
       "  display: flex; flex-direction: column; background: #221e19; border: 1px solid #4a4034;",
       "  border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,.38); overflow: hidden; resize: both;",
       "}",
-      ".head, .tools, .editor, .list { padding-left: 12px; padding-right: 12px; }",
+      ".head { padding-left: 12px; padding-right: 12px; }",
+      ".side .tools { padding: 8px; }",
       ".head { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; align-items: flex-start; }",
       ".head-actions { display: flex; align-items: center; gap: 6px; flex: none; }",
       "#settings { width: 32px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }",
       "#settings svg { display: block; }",
       "#settings.on { color: #e0a15a; border-color: #e0a15a; }",
-      "#work { flex: 1; min-height: 0; display: flex; flex-direction: column; }",
+      "#work { flex: 1; min-height: 0; display: flex; flex-direction: row; }",
+      ".side { width: 240px; min-width: 160px; max-width: 48%; display: flex; flex-direction: column; min-height: 0; }",
+      ".splitter { width: 6px; flex: none; cursor: col-resize; background: #2c271f; }",
+      ".splitter:hover { background: #e0a15a; }",
       ".settings { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }",
       "#hosts { width: 100%; min-height: 220px; resize: vertical; }",
       ".title { font-size: 15px; font-weight: 650; }",
@@ -879,9 +900,9 @@ function applyCapturedBody(item, text, silent) {
       "  flex: 1; min-width: 0; background: #1a1713; color: #f4efe6; border: 1px solid #4a4034;",
       "  border-radius: 8px; padding: 5px 8px; font: 12px Consolas, monospace;",
       "}",
-      ".list { height: 96px; min-height: 64px; overflow: auto; resize: vertical; flex: none; display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; }",
+      ".list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 4px; padding: 0 8px 8px; }",
       ".row {",
-      "  text-align: left; width: 100%; border: 1px solid transparent; background: #2c271f;",
+      "  text-align: left; width: 100%; min-width: 0; overflow: hidden; border: 1px solid transparent; background: #2c271f;",
       "  color: inherit; border-radius: 8px; padding: 6px 8px; cursor: pointer; font: inherit;",
       "}",
       ".row.on { border-color: #e0a15a; background: #3a3126; }",
@@ -892,7 +913,7 @@ function applyCapturedBody(item, text, silent) {
       ".st.err { color: #e5897c; }",
       ".st.wait { color: #b3a48f; }",
       ".subline { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
-      ".editor { flex: 1; min-height: 0; overflow: auto; padding-bottom: 12px; display: flex; flex-direction: column; }",
+      ".editor { flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: 8px 12px 12px; display: flex; flex-direction: column; }",
       "#form { display: flex; flex-direction: column; gap: 6px; min-width: 0; }",
       "#queryWrap { display: flex; flex-direction: column; width: 100%; min-width: 0; }",
       "#form textarea { width: 100%; max-width: 100%; }",
@@ -1024,6 +1045,7 @@ function applyCapturedBody(item, text, silent) {
     }
     ui.dirty.textContent = item.dirty ? "В редакторе есть правки." : "";
     fillResponse();
+    applySections();
     updateHoldChrome();
   }
 
@@ -1087,7 +1109,12 @@ function applyCapturedBody(item, text, silent) {
 
   function addressSummary(urlString) {
     try {
-      return queryToText(urlString).replace(/\n/g, ", ");
+      var url = new URL(urlString, location.href);
+      var keys = [];
+      url.searchParams.forEach(function (value, key) {
+        if (keys.indexOf(key) === -1) keys.push(key);
+      });
+      return keys.join(", ");
     } catch (e) {
       return "";
     }
@@ -1105,6 +1132,15 @@ function applyCapturedBody(item, text, silent) {
       else url.searchParams.append(trimmed.slice(0, index).trim(), trimmed.slice(index + 1));
     });
     return url;
+  }
+
+  function applySections() {
+    if (!state.ui) return;
+    var sections = state.sections || defaultSections();
+    state.ui.secQuery.hidden = !sections.query;
+    state.ui.secHeaders.hidden = !sections.headers;
+    state.ui.secBody.hidden = !sections.body;
+    state.ui.secResponse.hidden = !sections.response;
   }
 
   function fillAddress(urlString) {
@@ -1457,21 +1493,28 @@ function switchView(next) {
       "<div class='note'>Сессия этой вкладки. Настройки у значка расширения.</div></div>",
       "<button type='button' id='close'>Свернуть</button></div>",
       "<div id='work'>",
+      "<div class='side' id='side'>",
       "<div class='tools'><label><input type='checkbox' id='capture' checked> Перехват</label>",
       "<button type='button' id='clear'>Очистить</button>",
-      "<input id='filter' type='search' placeholder='Фильтр: documents, export' aria-label='Фильтр списка'></div>",
+      "<input id='filter' type='search' placeholder='Фильтр' aria-label='Фильтр списка'></div>",
       "<div class='holdnote' id='holdNote' hidden></div>",
       "<div class='list' id='list'></div>",
+      "</div>",
+      "<div class='splitter' id='splitter' title='Потяните, чтобы изменить ширину списка'></div>",
       "<div class='editor'>",
-      "<div class='listhint' id='empty'>Пока пусто. Откройте список, выполните поиск или выгрузку CSV.</div>",
+      "<div class='listhint' id='empty'>Выберите запрос слева.</div>",
       "<div id='form' hidden>",
       "<div class='line'><input id='method' aria-label='Метод' spellcheck='false'><input id='url' aria-label='Адрес' spellcheck='false'></div>",
+      "<div id='secQuery'>",
       "<div id='queryWrap'>",
       "<label class='lbl' for='queryParams'>Параметры адреса</label>",
       "<textarea id='queryParams' rows='4' spellcheck='false' placeholder='direction=OUT'></textarea>",
-      "</div>",
+      "</div></div>",
+      "<div id='secHeaders'>",
       "<label class='lbl' for='headers'>Заголовки. Cookie сюда не входит.</label>",
       "<textarea id='headers' rows='2' spellcheck='false'></textarea>",
+      "</div>",
+      "<div id='secBody'>",
       "<div class='spread'><div class='modes' id='modes'>",
       "<button type='button' id='modeVars'>Параметры</button>",
       "<button type='button' id='modeFull'>JSON целиком</button></div>",
@@ -1480,6 +1523,7 @@ function switchView(next) {
       "<textarea id='body' spellcheck='false'></textarea>",
       "<details id='queryDetails'><summary>Текст query</summary>",
       "<textarea id='query' rows='5' spellcheck='false'></textarea></details>",
+      "</div>",
       "<div class='actions'>",
       "<button type='button' id='format'>Форматировать</button>",
       "<button type='button' id='reset'>Как на странице</button>",
@@ -1487,6 +1531,7 @@ function switchView(next) {
       "<button type='button' class='primary' id='send'>Отправить</button></div>",
       "<div class='msg' id='msg' aria-live='polite'></div>",
       "<div class='dirty msg' id='dirty'></div>",
+      "<div id='secResponse'>",
       "<div class='resphead'>",
       "<button type='button' id='tabReplay'>Ответ повтора</button>",
       "<button type='button' id='tabPage'>Ответ страницы</button>",
@@ -1495,6 +1540,7 @@ function switchView(next) {
       "<pre id='resp'></pre>",
       "<div class='actions'><button type='button' id='download'>Скачать файл</button>",
       "<button type='button' id='copy'>Копировать</button></div>",
+      "</div>",
       "</div></div></div></section>"
     ].join("");
     shadow.append(style, dock);
@@ -1506,6 +1552,12 @@ function switchView(next) {
       work: el(shadow, "work"),
       capture: el(shadow, "capture"),
       holdNote: el(shadow, "holdNote"),
+      side: el(shadow, "side"),
+      splitter: el(shadow, "splitter"),
+      secQuery: el(shadow, "secQuery"),
+      secHeaders: el(shadow, "secHeaders"),
+      secBody: el(shadow, "secBody"),
+      secResponse: el(shadow, "secResponse"),
       skip: el(shadow, "skip"),
       summary: el(shadow, "summary"),
       clear: el(shadow, "clear"),
@@ -1648,8 +1700,26 @@ function switchView(next) {
     });
     renderList();
     loadEditor(currentItem());
-    paintRunMode();
+    applySections();
     updateHoldChrome();
+    ui.splitter.addEventListener("mousedown", function (event) {
+      event.preventDefault();
+      var startX = event.clientX;
+      var startW = ui.side.getBoundingClientRect().width;
+      function move(moveEvent) {
+        var next = startW + moveEvent.clientX - startX;
+        var limit = ui.panel.getBoundingClientRect().width - 280;
+        if (next < 160) next = 160;
+        if (next > limit) next = limit;
+        ui.side.style.width = next + "px";
+      }
+      function up() {
+        window.removeEventListener("mousemove", move);
+        window.removeEventListener("mouseup", up);
+      }
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", up);
+    });
     console.info("[edo-lab] панель включена");
   }
 
@@ -1670,6 +1740,7 @@ function switchView(next) {
   var prefs = readPrefs();
   state.capture = prefs.capture;
   state.runMode = prefs.runMode;
+  state.sections = prefs.sections;
   var syncHosts = readSyncHosts();
   state.hosts = syncHosts || [];
   state.hostsKnown = syncHosts !== null;
@@ -1694,8 +1765,12 @@ function switchView(next) {
       applyAuthoritative(parseHostBlob(event.data.hosts.join("|")));
       if (event.data.capture === true || event.data.capture === false) state.capture = event.data.capture;
       if (event.data.runMode === "new" || event.data.runMode === "replace") setRunMode(event.data.runMode, false);
+      if (event.data.sections) state.sections = normalizeSections(event.data.sections);
       writePrefsLocal();
-      if (state.ui) state.ui.capture.checked = state.capture !== false;
+      if (state.ui) {
+        state.ui.capture.checked = state.capture !== false;
+        applySections();
+      }
       return;
     }
     if (event.data.type === "saved" && event.data.ok) state.acceptHostPush = true;

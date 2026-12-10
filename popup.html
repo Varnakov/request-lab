@@ -42,6 +42,7 @@
       padding: 8px;
       font: 12px Consolas, monospace;
     }
+    .check { display: flex; gap: 8px; align-items: center; font-size: 13px; }
     #msg { min-height: 16px; margin: 0; font-size: 12px; color: #b3a48f; }
     button:focus-visible, textarea:focus-visible { outline: 2px solid #e0a15a; outline-offset: 1px; }
   </style>
@@ -55,6 +56,11 @@
       <button type="button" id="modeReplace">Подменять</button>
     </div>
     <p id="modeState"></p>
+    <p class="label">Показывать в панели</p>
+    <label class="check"><input type="checkbox" id="secQuery" checked> Параметры адреса</label>
+    <label class="check"><input type="checkbox" id="secHeaders" checked> Заголовки</label>
+    <label class="check"><input type="checkbox" id="secBody" checked> Тело запроса</label>
+    <label class="check"><input type="checkbox" id="secResponse" checked> Ответ</label>
     <p class="label">Сайты</p>
     <p class="note">Один адрес на строку. Домен включает его поддомены: roseltorg.tech откроет панель и на hub.roseltorg.tech.</p>
     <textarea id="hosts" spellcheck="false" aria-label="Список сайтов" placeholder="roseltorg.tech"></textarea>

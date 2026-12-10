@@ -56,7 +56,8 @@
         type: "hosts",
         hosts: hosts,
         capture: prefs && (prefs.capture === true || prefs.capture === false) ? prefs.capture : null,
-        runMode: prefs && (prefs.runMode === "new" || prefs.runMode === "replace") ? prefs.runMode : null
+        runMode: prefs && (prefs.runMode === "new" || prefs.runMode === "replace") ? prefs.runMode : null,
+        sections: prefs && prefs.sections ? prefs.sections : null
       }, location.origin);
       tries += 1;
       if (tries > 25) clearInterval(timer);
@@ -73,7 +74,8 @@
   function prefsFrom(data) {
     return {
       capture: data && (data.capture === true || data.capture === false) ? data.capture : null,
-      runMode: data && (data.runMode === "new" || data.runMode === "replace") ? data.runMode : null
+      runMode: data && (data.runMode === "new" || data.runMode === "replace") ? data.runMode : null,
+      sections: data && data.sections ? data.sections : null
     };
   }
 
@@ -94,7 +96,7 @@
 
   chrome.storage.onChanged.addListener(function (changes, area) {
     if (area !== "local") return;
-    if (!changes.hosts && !changes.runMode && !changes.capture) return;
+    if (!changes.hosts && !changes.runMode && !changes.capture && !changes.sections) return;
     chrome.storage.local.get(["hosts", "capture", "runMode"], function (data) {
       var hosts = Array.isArray(data.hosts) ? parseList(data.hosts.join("|")) : [];
       publish(hosts, prefsFrom(data));
@@ -108,6 +110,7 @@
       var patch = {};
       if (event.data.capture === true || event.data.capture === false) patch.capture = event.data.capture;
       if (event.data.runMode === "new" || event.data.runMode === "replace") patch.runMode = event.data.runMode;
+      if (event.data.sections && typeof event.data.sections === "object") patch.sections = event.data.sections;
       if (Object.keys(patch).length) chrome.storage.local.set(patch);
       return;
     }
