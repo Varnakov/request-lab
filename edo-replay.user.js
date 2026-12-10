@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Лаборатория запросов
 // @namespace    roseltorg.tech
-// @version      1.4.4
+// @version      1.5.0
 // @description  Перехват GraphQL и API и повтор с изменёнными параметрами в текущей сессии
 // @match        https://*.roseltorg.tech/*
 // @updateURL    https://raw.githubusercontent.com/Varnakov/request-lab/main/edo-replay.user.js
@@ -21,7 +21,7 @@
   } catch (e) {}
 
   if (window.__EDO_REQUEST_LAB__) return;
-  window.__EDO_REQUEST_LAB__ = "1.4.4";
+  window.__EDO_REQUEST_LAB__ = "1.5.0";
 
   var STORE_KEY = "edo-request-lab-v1";
   var HOST_STORE = "edo-request-lab-hosts";
@@ -578,7 +578,7 @@ function applyCapturedBody(item, text, silent) {
     installFetch();
     installXhr();
     restore();
-    if (state.ui && !state.settingsOpen) {
+    if (state.ui) {
       renderList();
       loadEditor(currentItem());
     }
@@ -593,7 +593,6 @@ function applyCapturedBody(item, text, silent) {
   }
 
   function applyAuthoritative(hosts) {
-    var typing = state.ui && state.settingsOpen && state.hostsDirty;
     state.hosts = hosts;
     state.hostsKnown = true;
     writeSyncCache(hosts);
@@ -603,8 +602,6 @@ function applyCapturedBody(item, text, silent) {
     else if (wasOn) releaseAllOriginal();
     if (shouldShowUi()) whenDom(mount);
     else if (state.ui && !state.open) removeUi();
-    if (typing || !state.ui || !state.settingsOpen) return;
-    state.ui.hosts.value = hosts.join("\n");
   }
 
   function startItem(method, url, headers, bodySource) {
@@ -1324,17 +1321,7 @@ function switchView(next) {
     return count;
   }
 
-  function paintRunMode() {
-    if (!state.ui) return;
-    var replace = state.runMode === "replace";
-    state.ui.modeNew.classList.toggle("on", !replace);
-    state.ui.modeReplace.classList.toggle("on", replace);
-    state.ui.modeNew.setAttribute("aria-pressed", replace ? "false" : "true");
-    state.ui.modeReplace.setAttribute("aria-pressed", replace ? "true" : "false");
-    state.ui.modeState.textContent = replace
-      ? "Включена подмена. Запрос страницы ждёт правку."
-      : "Включены новые запросы. Страница получает свой, из панели уходит отдельный.";
-  }
+  function paintRunMode() {}
 
   function updateHoldChrome() {
     if (!state.ui) return;
@@ -1441,61 +1428,13 @@ function switchView(next) {
     updateHoldChrome();
   }
 
-  function setRunMode(mode) {
+  function setRunMode(mode, persist) {
     var next = mode === "replace" ? "replace" : "new";
-    if (state.runMode === "replace" && next !== "replace") releaseAllOriginal();
+    if (state.runMode === next) return;
+    if (state.runMode === "replace") releaseAllOriginal();
     state.runMode = next;
-    writePrefs();
-    paintRunMode();
+    if (persist !== false) writePrefs();
     updateHoldChrome();
-  }
-
-  function setSettingsOpen(open) {
-    var ui = state.ui;
-    state.settingsOpen = open;
-    ui.settingsView.hidden = !open;
-    ui.work.hidden = open;
-    ui.settings.classList.toggle("on", open);
-    if (!open) return;
-    state.hostsDirty = false;
-    ui.hosts.value = state.hosts.join("\n");
-    ui.hostsMsg.textContent = state.sitesOn
-      ? "Сейчас открыт " + location.hostname + "."
-      : "Сейчас открыт " + location.hostname + ". Его нет в списке.";
-  }
-
-  function saveHostSettings() {
-    var ui = state.ui;
-    var parsed = uniqueHosts(ui.hosts.value.split(/\r?\n/));
-    var extra = "";
-    if (parsed.foreign.length) extra += " Не на roseltorg.tech: " + parsed.foreign.join(", ") + ".";
-    if (parsed.invalid.length) extra += " Не разобрал: " + parsed.invalid.join(", ") + ".";
-    if (!parsed.hosts.length && (parsed.foreign.length || parsed.invalid.length)) {
-      ui.hostsMsg.textContent = "Ни один адрес не сохранён." + extra;
-      return;
-    }
-    if (parsed.hosts.length > 40) {
-      ui.hostsMsg.textContent = "Слишком много адресов. Оставьте не больше 40.";
-      return;
-    }
-    var wasOn = state.sitesOn;
-    state.hostsDirty = false;
-    state.hosts = parsed.hosts.slice();
-    state.hostsKnown = true;
-    state.sitesOn = hostInList(location.hostname, state.hosts);
-    writeSyncCache(state.hosts);
-    state.acceptHostPush = false;
-    try {
-      window.postMessage({ source: "edo-lab-page", type: "save-hosts", hosts: state.hosts }, location.origin);
-    } catch (e) {}
-    if (state.sitesOn) installHooksOnce();
-    if (!state.sitesOn) releaseAllOriginal();
-    var base;
-    if (!state.hosts.length) base = "Список пуст. Пока он пуст, запросы ловит галка Перехват.";
-    else if (!wasOn && state.sitesOn) base = "Сохранено. Обновите страницу, чтобы перехват начался здесь.";
-    else if (state.sitesOn) base = "Сохранено. Новый сайт включится после обновления его страницы.";
-    else base = "Сохранено. Этот сайт убран из списка. После обновления страницы панель здесь не откроется.";
-    ui.hostsMsg.textContent = base + extra;
   }
 
   function mount() {
@@ -1512,13 +1451,8 @@ function switchView(next) {
       "<button type='button' class='launcher' id='launcher'>Запросы <b id='count'>0</b></button>",
       "<section class='panel' id='panel' hidden>",
       "<div class='head'><div><div class='title'>Лаборатория запросов</div>",
-      "<div class='note'>Сессия этой вкладки. Cookie подставит браузер.</div></div>",
-      "<div class='head-actions'>",
-      "<button type='button' id='settings' aria-label='Настройки' title='Настройки'>",
-      "<svg viewBox='0 0 24 24' width='16' height='16' aria-hidden='true'>",
-      "<path fill='currentColor' d='M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.4 1.05.71 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z'/>",
-      "</svg></button>",
-      "<button type='button' id='close'>Свернуть</button></div></div>",
+      "<div class='note'>Сессия этой вкладки. Настройки у значка расширения.</div></div>",
+      "<button type='button' id='close'>Свернуть</button></div>",
       "<div id='work'>",
       "<div class='tools'><label><input type='checkbox' id='capture' checked> Перехват</label>",
       "<button type='button' id='clear'>Очистить</button>",
@@ -1558,22 +1492,7 @@ function switchView(next) {
       "<pre id='resp'></pre>",
       "<div class='actions'><button type='button' id='download'>Скачать файл</button>",
       "<button type='button' id='copy'>Копировать</button></div>",
-      "</div></div></div>",
-      "<div class='settings' id='settingsView' hidden>",
-      "<div class='lbl'>Запросы страницы</div>",
-      "<div class='runline'>",
-      "<button type='button' id='modeNew' aria-pressed='true'>Отправлять новые</button>",
-      "<button type='button' id='modeReplace' aria-pressed='false'>Подменять</button>",
-      "</div>",
-      "<p id='modeState'>Включены новые запросы. Страница получает свой, из панели уходит отдельный.</p>",
-      "<div class='lbl'>Сайты, на которых работает панель</div>",
-      "<div class='note'>Один адрес на строку. Домен включает его поддомены: roseltorg.tech откроет панель и на hub.roseltorg.tech. Новый сайт включится после обновления его страницы.</div>",
-      "<textarea id='hosts' spellcheck='false' aria-label='Список сайтов' placeholder='edo-admin.roseltorg.tech'></textarea>",
-      "<div class='actions'>",
-      "<button type='button' class='primary' id='saveHosts'>Сохранить</button>",
-      "</div>",
-      "<div class='msg' id='hostsMsg' aria-live='polite'></div>",
-      "</div></section>"
+      "</div></div></div></section>"
     ].join("");
     shadow.append(style, dock);
     state.ui = {
@@ -1581,16 +1500,8 @@ function switchView(next) {
       panel: el(shadow, "panel"),
       count: el(shadow, "count"),
       close: el(shadow, "close"),
-      settings: el(shadow, "settings"),
       work: el(shadow, "work"),
-      settingsView: el(shadow, "settingsView"),
-      hosts: el(shadow, "hosts"),
-      saveHosts: el(shadow, "saveHosts"),
-      hostsMsg: el(shadow, "hostsMsg"),
       capture: el(shadow, "capture"),
-      modeNew: el(shadow, "modeNew"),
-      modeReplace: el(shadow, "modeReplace"),
-      modeState: el(shadow, "modeState"),
       holdNote: el(shadow, "holdNote"),
       skip: el(shadow, "skip"),
       summary: el(shadow, "summary"),
@@ -1628,17 +1539,12 @@ function switchView(next) {
     var ui = state.ui;
     ui.launcher.addEventListener("click", function () { setOpen(true); });
     ui.close.addEventListener("click", function () { setOpen(false); });
-    ui.settings.addEventListener("click", function () { setSettingsOpen(!state.settingsOpen); });
-    ui.saveHosts.addEventListener("click", saveHostSettings);
-    ui.hosts.addEventListener("input", function () { state.hostsDirty = true; });
     ui.capture.checked = state.capture !== false;
     ui.capture.addEventListener("change", function () {
       state.capture = ui.capture.checked;
       writePrefs();
       if (!state.capture) releaseAllOriginal();
     });
-    ui.modeNew.addEventListener("click", function () { setRunMode("new"); });
-    ui.modeReplace.addEventListener("click", function () { setRunMode("replace"); });
     ui.skip.addEventListener("click", function () {
       var item = currentItem();
       if (!item || !item.hold) return;
@@ -1735,8 +1641,7 @@ function switchView(next) {
     });
     shadow.addEventListener("keydown", function (event) {
       if (event.key !== "Escape") return;
-      if (state.settingsOpen) setSettingsOpen(false);
-      else setOpen(false);
+      setOpen(false);
     });
     renderList();
     loadEditor(currentItem());
@@ -1785,19 +1690,11 @@ function switchView(next) {
       if (!state.acceptHostPush) return;
       applyAuthoritative(parseHostBlob(event.data.hosts.join("|")));
       if (event.data.capture === true || event.data.capture === false) state.capture = event.data.capture;
-      if (event.data.runMode === "new" || event.data.runMode === "replace") state.runMode = event.data.runMode;
+      if (event.data.runMode === "new" || event.data.runMode === "replace") setRunMode(event.data.runMode, false);
       writePrefsLocal();
-      if (state.ui) {
-        state.ui.capture.checked = state.capture !== false;
-        paintRunMode();
-      }
+      if (state.ui) state.ui.capture.checked = state.capture !== false;
       return;
     }
-    if (event.data.type === "saved") {
-      if (event.data.ok) state.acceptHostPush = true;
-      else if (state.ui && state.settingsOpen) {
-        state.ui.hostsMsg.textContent = "Список не записался в расширение. Нажмите Сохранить ещё раз.";
-      }
-    }
+    if (event.data.type === "saved" && event.data.ok) state.acceptHostPush = true;
   });
 })();

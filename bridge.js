@@ -92,6 +92,15 @@
     publish(parseList(data.hosts.join("|")), prefs);
   });
 
+  chrome.storage.onChanged.addListener(function (changes, area) {
+    if (area !== "local") return;
+    if (!changes.hosts && !changes.runMode && !changes.capture) return;
+    chrome.storage.local.get(["hosts", "capture", "runMode"], function (data) {
+      var hosts = Array.isArray(data.hosts) ? parseList(data.hosts.join("|")) : [];
+      publish(hosts, prefsFrom(data));
+    });
+  });
+
   window.addEventListener("message", function (event) {
     if (event.source !== window || event.origin !== location.origin || !event.data) return;
     if (event.data.source !== "edo-lab-page") return;
