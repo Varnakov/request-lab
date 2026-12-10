@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         ЭДО: лаборатория запросов
+// @name         Лаборатория запросов
 // @namespace    roseltorg.tech
-// @version      1.4.0
+// @version      1.4.1
 // @description  Перехват GraphQL и API и повтор с изменёнными параметрами в текущей сессии
 // @match        https://*.roseltorg.tech/*
 // @updateURL    https://raw.githubusercontent.com/Varnakov/edo-request-lab/main/edo-replay.user.js
@@ -21,7 +21,7 @@
   } catch (e) {}
 
   if (window.__EDO_REQUEST_LAB__) return;
-  window.__EDO_REQUEST_LAB__ = "1.4.0";
+  window.__EDO_REQUEST_LAB__ = "1.4.1";
 
   var STORE_KEY = "edo-request-lab-v1";
   var HOST_STORE = "edo-request-lab-hosts";

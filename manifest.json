@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "ЭДО: лаборатория запросов",
-  "version": "1.4.0",
-  "description": "Перехват GraphQL и API на стендах ЭДО и повтор с изменёнными параметрами в текущей сессии.",
+  "name": "Лаборатория запросов",
+  "version": "1.4.1",
+  "description": "Перехват GraphQL и API на указанных сайтах и повтор с изменёнными параметрами в текущей сессии.",
   "minimum_chrome_version": "111",
   "permissions": ["storage", "scripting", "alarms"],
   "host_permissions": ["https://raw.githubusercontent.com/*"],
